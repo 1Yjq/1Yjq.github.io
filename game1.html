@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>音符王国大冒险</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background: linear-gradient(-45deg, #e8f4ff, #f0efff, #f5f0ff, #eff8ff);
+            background-size: 400% 400%;
+            animation: bgMove 15s ease infinite;
+            min-height: 100vh;
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+        @keyframes bgMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-bar a {
+            text-decoration: none;
+            color: #34495e;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-bar a:hover {
+            color: #5a7bcd;
+        }
+        @media (max-width: 768px) {
+            .nav-bar { gap: 20px; }
+            .nav-bar a { font-size: 14px; }
+        }
+
+        .main-wrap {
+            margin-top: 80px;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        .title-box h1 {
+            font-size: clamp(24px, 5vw, 34px);
+            color: #2c3e50;
+            margin-bottom: 15px;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        .title-box h1::before,
+        .title-box h1::after{
+            content: "♪";
+            color: #5a7bcd;
+            margin: 0 10px;
+            opacity: 0.6;
+        }
+        @keyframes titleFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .desc-text {
+            color: #666;
+            font-size: clamp(15px, 3vw, 17px);
+            margin-bottom: 15px;
+        }
+        .score-info {
+            font-size: 18px;
+            color: #5a7bcd;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .card-box {
+            max-width: 320px;
+            margin: 0 auto 30px;
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .music-card {
+            background: linear-gradient(135deg,#c5d8f8,#e0ecff);
+            border-radius: 16px;
+            padding: 50px 20px;
+            box-shadow: 0 6px 15px rgba(90,123,205,0.2);
+        }
+        .card-name {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tip-text {
+            font-size: 18px;
+            margin: 15px 0;
+            height: 25px;
+        }
+        .answer-btn-wrap {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            max-width: 550px;
+            margin: 20px auto 30px;
+        }
+        .answer-btn {
+            padding: 12px 0;
+            border: none;
+            border-radius: 10px;
+            background: #5a7bcd;
+            color: #fff;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .answer-btn:hover {
+            background: #4868b9;
+            transform: scale(1.05);
+        }
+
+        /* 单组钢琴 + 放大拉宽 */
+        .piano-container {
+            max-width: 700px;
+            margin: 30px auto;
+            position: relative;
+            height: 200px;
+        }
+        .piano-octave {
+            width: 100%;
+            height: 200px;
+            position: relative;
+        }
+        .white-key {
+            width: 14.285%;
+            height: 200px;
+            background: #fff;
+            border: 1px solid #ccc;
+            float: left;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            border-radius: 0 0 6px 6px;
+            transition: background 0.2s;
+            color: transparent;
+        }
+        .white-key.active {
+            background: #c5d8f8;
+        }
+        .black-key {
+            width: 7%;
+            height: 120px;
+            background: #222;
+            position: absolute;
+            top: 0;
+            border-radius: 0 0 4px 4px;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .b1 { left: 11%; }
+        .b2 { left: 25%; }
+        .b3 { left: 53%; }
+        .b4 { left: 67%; }
+        .b5 { left: 81%; }
+
+        .back-btn {
+            padding: 12px 35px;
+            background: #5a7bcd;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(90,123,205,0.25);
+        }
+        .back-btn:hover {
+            background: #4868b9;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html">首页</a>
+        <a href="#">乐理介绍</a>
+        <a href="#">游戏大厅</a>
+        <a href="#">关于项目</a>
+    </div>
+
+    <div class="main-wrap">
+        <div class="title-box">
+            <h1>音符王国大冒险</h1>
+        </div>
+        <p class="desc-text">唱名与音名配对 · 音高听觉启蒙</p>
+        <div class="score-info">当前得分：<span id="score">0</span></div>
+
+        <div class="card-box">
+            <div class="music-card">
+                <div class="card-name" id="cardName">Do</div>
+            </div>
+        </div>
+
+        <div class="tip-text" id="tipText">请选出对应的音名</div>
+
+        <div class="answer-btn-wrap">
+            <button class="answer-btn" data-ans="C">C</button>
+            <button class="answer-btn" data-ans="D">D</button>
+            <button class="answer-btn" data-ans="E">E</button>
+            <button class="answer-btn" data-ans="F">F</button>
+            <button class="answer-btn" data-ans="G">G</button>
+            <button class="answer-btn" data-ans="A">A</button>
+            <button class="answer-btn" data-ans="B">B</button>
+        </div>
+
+        <!-- 只保留单独一组钢琴 -->
+        <div class="piano-container">
+            <div class="piano-octave">
+                <div class="white-key" data-key="C"></div>
+                <div class="white-key" data-key="D"></div>
+                <div class="white-key" data-key="E"></div>
+                <div class="white-key" data-key="F"></div>
+                <div class="white-key" data-key="G"></div>
+                <div class="white-key" data-key="A"></div>
+                <div class="white-key" data-key="B"></div>
+                <div class="black-key b1" data-key="C"></div>
+                <div class="black-key b2" data-key="D"></div>
+                <div class="black-key b3" data-key="F"></div>
+                <div class="black-key b4" data-key="G"></div>
+                <div class="black-key b5" data-key="A"></div>
+            </div>
+        </div>
+
+        <a class="back-btn" onclick="history.back();">返回上一页</a>
+    </div>
+
+    <script>
+        const matchMap = [
+            { sing:"Do", name:"C" },
+            { sing:"Re", name:"D" },
+            { sing:"Mi", name:"E" },
+            { sing:"Fa", name:"F" },
+            { sing:"Sol", name:"G" },
+            { sing:"La", name:"A" },
+            { sing:"Si", name:"B" }
+        ];
+
+        // 单一标准音组
+        const toneFreq = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88];
+        let audioCtx;
+        let isInit = false;
+
+        function initAudio(){
+            if(isInit) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            isInit = true;
+        }
+
+        // 长音+自然衰减
+        function playTone(idx){
+            if(!isInit) return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = toneFreq[idx];
+
+            const now = audioCtx.currentTime;
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 2.5);
+        }
+
+        // 答错短提示音
+        function playWrong(){
+            if(!isInit) return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = 200;
+            gain.gain.value = 0.2;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        let nowIdx = 0;
+        let score = 0;
+        const keyArr = ["C","D","E","F","G","A","B"];
+
+        const cardName = document.getElementById('cardName');
+        const tipText = document.getElementById('tipText');
+        const scoreDom = document.getElementById('score');
+        const answerBtns = document.querySelectorAll('.answer-btn');
+        const pianoKeys = document.querySelectorAll('[data-key]');
+
+        function getSoundIndex(key){
+            return keyArr.indexOf(key);
+        }
+
+        function randomCard(){
+            nowIdx = Math.floor(Math.random() * 7);
+            let item = matchMap[nowIdx];
+            cardName.innerText = item.sing;
+            tipText.innerText = "请选出对应的音名";
+            tipText.style.color = "#666";
+            document.querySelectorAll('.white-key').forEach(k=>k.classList.remove('active'));
+            playTone(nowIdx);
+        }
+
+        document.body.addEventListener('click', initAudio, {once:true});
+
+        answerBtns.forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                initAudio();
+                let select = btn.dataset.ans;
+                let correct = matchMap[nowIdx].name;
+                if(select === correct){
+                    tipText.innerText = "回答正确！➕10分";
+                    tipText.style.color = "#27ae60";
+                    score += 10;
+                    scoreDom.innerText = score;
+                    document.querySelectorAll(`.white-key[data-key="${select}"]`).forEach(k=>{
+                        k.classList.add('active');
+                    });
+                }else{
+                    tipText.innerText = "配对不对，再听听音高～";
+                    tipText.style.color = "#e74c3c";
+                    playWrong();
+                }
+                setTimeout(randomCard,1800);
+            });
+        });
+
+        pianoKeys.forEach(key=>{
+            key.addEventListener('click',()=>{
+                initAudio();
+                let k = key.dataset.key;
+                let idx = getSoundIndex(k);
+                playTone(idx);
+                document.querySelectorAll('.white-key').forEach(wi=>wi.classList.remove('active'));
+                document.querySelectorAll(`.white-key[data-key="${k}"]`).forEach(wi=>wi.classList.add('active'));
+            });
+        });
+
+        randomCard();
+    </script>
+</body>
+</html>

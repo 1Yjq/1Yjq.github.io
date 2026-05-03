@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>乐理趣味学习游戏平台</title>
+    <style>
+	<script>
+  if(!localStorage.getItem("isLogin")){
+    location.href = "login.html";
+  }
+	</script>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background: linear-gradient(-45deg, #e8f4ff, #f0efff, #f5f0ff, #eff8ff);
+            background-size: 400% 400%;
+            animation: bgMove 15s ease infinite;
+            min-height: 100vh;
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+            overflow-x: hidden;
+        }
+        @keyframes bgMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* 顶部导航栏 */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-bar a {
+            text-decoration: none;
+            color: #34495e;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-bar a:hover {
+            color: #5a7bcd;
+        }
+        /* 手机端导航适配 */
+        @media (max-width: 768px) {
+            .nav-bar {
+                gap: 20px;
+            }
+            .nav-bar a {
+                font-size: 14px;
+            }
+        }
+
+        /* 全屏页面容器 */
+        .page {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 15px;
+            transition: all 0.6s ease;
+        }
+        /* 第一页 默认显示 */
+        .page1 {
+            z-index: 10;
+            opacity: 1;
+            visibility: visible;
+        }
+        /* 第二页 初始隐藏 */
+        .page2 {
+            z-index: 5;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(30px);
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+        /* 页面切换激活态 */
+        .page2.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .page1.hide {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-30px);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* 标题样式 手机不换行 */
+        h1 {
+            color: #2c3e50;
+            font-size: clamp(24px, 5vw, 36px);
+            margin-bottom: 15px;
+            white-space: nowrap;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        h1::before,
+        h1::after{
+            content: "♪";
+            color: #5a7bcd;
+            margin: 0 10px;
+            font-size: clamp(20px, 4vw, 28px);
+            opacity: 0.6;
+        }
+        @keyframes titleFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .desc {
+            color: #666;
+            font-size: clamp(15px, 3vw, 18px);
+            margin-bottom: 60px;
+        }
+        /* 开始按钮 */
+        .start-btn {
+            padding: 14px 40px;
+            background: #5a7bcd;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(90,123,205,0.3);
+        }
+        .start-btn:hover {
+            background: #4868b9;
+            transform: translateY(-3px);
+        }
+
+        .game-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+        .game-card {
+            display: block;
+            text-decoration: none;
+            background: #fff;
+            padding: 35px 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardUp 0.8s ease forwards;
+        }
+        .game-card::after{
+            content: "♫";
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            color: #5a7bcd;
+            opacity: 0.25;
+        }
+        .game-card:nth-child(1) { animation-delay: 0.2s; }
+        .game-card:nth-child(2) { animation-delay: 0.4s; }
+        .game-card:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes cardUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .game-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(60,120,255,0.2);
+        }
+        .game-card h3 {
+            font-size: clamp(18px, 4vw, 22px);
+            color: #34495e;
+            margin-bottom: 12px;
+        }
+        .game-card p {
+            color: #888;
+            font-size: clamp(14px, 2.5vw, 15px);
+            line-height: 1.6;
+        }
+
+        /* 项目理念板块 */
+        .intro-box {
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            padding: 30px 25px;
+            margin-top: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        }
+        .intro-box h3 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        .intro-box p {
+            color: #666;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #999;
+            font-size: clamp(12px, 2.5vw, 14px);
+        }
+
+        /* 登录弹窗遮罩 */
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-mask.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .modal-box h3 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 22px;
+        }
+        .modal-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 50px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-guest {
+            background: #5a7bcd;
+            color: #fff;
+        }
+        .btn-login {
+            background: #eee;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="nav-bar">
+        <a href="#">首页</a>
+        <a href="#">乐理介绍</a>
+        <a href="#">游戏大厅</a>
+        <a href="#">关于项目</a>
+    </div>
+
+    <!-- 第一页：初始欢迎页 -->
+    <div class="page page1">
+        <div class="container">
+            <h1>基本乐理趣味学习游戏平台</h1>
+            <p class="desc">轻量化网页端 · 玩学合一 · 全民乐理普及</p>
+            <button class="start-btn" id="startBtn">开始进入</button>
+        </div>
+    </div>
+
+    <!-- 第二页：游戏大厅页 -->
+    <div class="page page2">
+        <div class="container">
+            <div class="game-list">
+                <a href="game1.html" class="game-card">
+                    <h3>音符王国大冒险</h3>
+                    <p>闯关养成类<br>认识音名唱名、节奏时值、音程和弦</p>
+                </a>
+                <a href="game2.html" class="game-card">
+                    <h3>节奏消消乐</h3>
+                    <p>休闲竞技类<br>碎片化学习，节奏辨识与音符识记</p>
+                </a>
+                <a href="game3.html" class="game-card">
+                    <h3>乐理大侦探</h3>
+                    <p>解谜探索类<br>调式音阶、和弦拼图、乐谱解谜</p>
+                </a>
+            </div>
+
+            <!-- 新增项目理念板块 -->
+            <div class="intro-box">
+                <h3>平台理念</h3>
+                <p>本项目由音乐学专业学生自主研发，将基本乐理核心知识点与轻量化网页游戏深度结合，以闯关、竞技、解谜三种形式，打破传统乐理学习枯燥难题。面向全年龄段音乐零基础爱好者、中小学生及艺考群体，无需下载、点开即玩，真正实现碎片化趣味学乐理，助力全民音乐艺术素养普及。</p>
+            </div>
+
+            <footer>
+                音乐学专业创新创业项目 · 乐理知识网页游戏平台
+            </footer>
+        </div>
+    </div>
+
+    <!-- 登录选择弹窗 -->
+    <div class="modal-mask" id="modalMask">
+        <div class="modal-box">
+            <h3>欢迎进入乐玩乐理</h3>
+            <button class="modal-btn btn-guest" id="guestBtn">游客快速体验</button>
+            <button class="modal-btn btn-login" id="loginBtn">账号模拟登录</button>
+        </div>
+    </div>
+
+    <script>
+    // 标记已经登录过
+		localStorage.setItem("isLogin", "yes");
+        const startBtn = document.getElementById('startBtn');
+        const modalMask = document.getElementById('modalMask');
+        const guestBtn = document.getElementById('guestBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const page1 = document.querySelector('.page1');
+        const page2 = document.querySelector('.page2');
+
+        // 点击开始 弹出弹窗
+        startBtn.addEventListener('click', () => {
+            modalMask.classList.add('show');
+        });
+
+        // 切换到游戏大厅页
+        function switchPage(){
+            modalMask.classList.remove('show');
+            // 第一页向上淡出隐藏
+            page1.classList.add('hide');
+            // 第二页平滑切入
+            page2.classList.add('active');
+        }
+
+        guestBtn.addEventListener('click', switchPage);
+        loginBtn.addEventListener('click', switchPage);
+    </script>
+</body>
+</html>
