@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>乐理趣味学习游戏平台</title>
     <style>
-	<script>
-  if(!localStorage.getItem("isLogin")){
-    location.href = "login.html";
-  }
-	</script>
+    	body {
+		max-width: 100%;
+		margin: 0 auto;
+		padding: 10px;
+		box-sizing: border-box;
+			}
         * {
             margin: 0;
             padding: 0;
@@ -23,7 +24,7 @@
             min-height: 100vh;
             opacity: 0;
             animation: fadeIn 1.2s ease forwards;
-            overflow-x: hidden;
+            overflow-x: hidden ;padding-top: 60px;
         }
         @keyframes bgMove {
             0% { background-position: 0% 50%; }
@@ -350,8 +351,6 @@
     </div>
 
     <script>
-    // 标记已经登录过
-		localStorage.setItem("isLogin", "yes");
         const startBtn = document.getElementById('startBtn');
         const modalMask = document.getElementById('modalMask');
         const guestBtn = document.getElementById('guestBtn');
